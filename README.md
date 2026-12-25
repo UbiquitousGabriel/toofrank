@@ -2,7 +2,7 @@
 
 The writing of Frank Episale, recovered from public web archives by his family.
 
-The site is plain HTML, CSS and JavaScript with nothing to install. All of the text is in `data/posts.json`.
+The site is plain HTML, CSS and JavaScript with nothing to install. The blog is in `data/posts.json` and his earlier LiveJournal is in `data/journal.json`.
 
 - **Search** takes words, "phrases in quotes", years, months and exact dates.
 - **Longest first** is the default order. Lengths count Frank's own words and leave out long quotations.

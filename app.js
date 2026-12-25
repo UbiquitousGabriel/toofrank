@@ -6,7 +6,7 @@ const MONTHS = ["january", "february", "march", "april", "may", "june", "july", 
 const fold = s => Array.from(s, c => { const f = c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[‘’]/g, "'").replace(/[“”]/g, '"'); return f.length === c.length ? f : c; }).join("");
 const niceDate = d => new Date(d + "T12:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 let ALL = [], shown = 0, hits = [];
-const PAGE = 60;
+const PAGE = 60, RANK = { post: 0, review: 1, journal: 2 };
 
 // Turn what was typed into dates, phrases and words
 function parse(raw) {
@@ -50,20 +50,20 @@ function search() {
   if (!hits.length && dates.length) { const all = terms.concat(dates.filter(d => d.length === 4)); hits = all.length ? ALL.filter(p => (kind === "all" || p.kind === kind) && all.every(t => p.fall.includes(t))) : []; }
   for (const p of hits) p.score = terms.reduce((n, t) => n + 12 * count(p.ftitle, t) + 5 * p.tags.filter(x => x.includes(t)).length + Math.min(20, count(p.ftext, t)) / Math.sqrt(1 + p.words / 400), 0);
   const by = { long: (a, b) => b.words - a.words, new: (a, b) => b.date.localeCompare(a.date), old: (a, b) => a.date.localeCompare(b.date), best: (a, b) => b.score - a.score || b.words - a.words };
-  hits.sort((a, b) => (a.kind === "review") - (b.kind === "review") || by[$("sort").value](a, b));
+  hits.sort((a, b) => RANK[a.kind] - RANK[b.kind] || by[$("sort").value](a, b));
   hits.terms = terms;
   $("list").innerHTML = ""; shown = 0; more();
-  const name = kind === "review" ? "review" : kind === "post" ? "post" : "piece";
-  $("count").textContent = hits.length ? `${hits.length} ${name}${hits.length === 1 ? "" : "s"}` : "Nothing matches. Try one word, choose Everything, or press Clear.";
+  const name = { review: "review", post: "post", journal: "LiveJournal entry" }[kind] || "piece";
+  $("count").textContent = hits.length ? `${hits.length} ${hits.length === 1 ? name : name.replace(/y$/, "ie") + "s"}` : "Nothing matches. Try one word, choose Everything, or press Clear.";
   const st = new URLSearchParams(); for (const k of ["q", "kind", "topic", "from", "to", "sort"]) { const d = { kind: "post", sort: "long" }[k] || ""; if ($(k).value !== d) st.set(k, $(k).value); }
   try { history.replaceState(null, "", "#/" + (st.size ? "?" + st : "")); } catch {}
 }
 function more() {
   const html = hits.slice(shown, shown + PAGE).map(p => {
     const size = (1.05 + 2.75 * Math.min(1, Math.max(0, Math.log(Math.max(p.words, 20) / 20) / Math.log(100)))).toFixed(2);
-    const href = p.kind === "post" ? `#/${p.id}` : esc(p.url), sn = hits.terms.length ? snippet(p, hits.terms) : "";
+    const href = p.kind !== "review" ? `#/${p.id}` : esc(p.url), sn = hits.terms.length ? snippet(p, hits.terms) : "";
     return `<li>${p.by && !p.by.startsWith("Frank") ? "<span></span>" : '<img class="face" src="media/frank-icon.jpg" alt="" width="72" height="72">'}<div><a class="t" style="--s:clamp(1.05rem,${(size * 1.9 + 1.2).toFixed(2)}vw + .55rem,${size}rem)" href="${href}">${paint(p.title, hits.terms)}</a>
-<span class="meta"><span>${niceDate(p.date)}</span><span>${p.words ? p.words.toLocaleString() + " words" : p.status === "missing" ? "Text not recovered yet" : "Shared item"}</span>${p.status === "partial" ? "<span>Excerpt only</span>" : ""}${p.by && !p.by.startsWith("Frank") ? `<span>By ${esc(p.by)}</span>` : ""}${p.kind === "review" ? "<span>At Off Off Online</span>" : ""}</span>${sn || p.kind === "review" ? `<p class="snip">${sn || esc(p.opening)}</p>` : ""}</div></li>`;
+<span class="meta"><span>${niceDate(p.date)}</span><span>${p.words ? p.words.toLocaleString() + " words" : p.status === "missing" ? "Text not recovered yet" : "Shared item"}</span>${p.status === "partial" ? "<span>Excerpt only</span>" : ""}${p.by && !p.by.startsWith("Frank") ? `<span>By ${esc(p.by)}</span>` : ""}${p.kind === "review" ? "<span>At Off Off Online</span>" : p.kind === "journal" ? "<span>LiveJournal</span>" : ""}</span>${sn || p.kind === "review" ? `<p class="snip">${sn || esc(p.opening)}</p>` : ""}</div></li>`;
   }).join("");
   $("list").insertAdjacentHTML("beforeend", html); shown += PAGE;
   $("more")?.remove();
@@ -71,9 +71,9 @@ function more() {
 }
 
 function read(id) {
-  const p = ALL.find(x => x.id === id && x.kind === "post");
+  const p = ALL.find(x => x.id === id && x.kind !== "review");
   if (!p) { location.hash = "#/"; return; }
-  const chron = ALL.filter(x => x.kind === "post").sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)), i = chron.indexOf(p), prev = chron[i - 1], next = chron[i + 1];
+  const chron = ALL.filter(x => x.kind === p.kind).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)), i = chron.indexOf(p), prev = chron[i - 1], next = chron[i + 1];
   $("read").innerHTML = `<a class="back" href="${esc(lastList)}">Back to the list</a>
 <h2 class="title">${esc(p.title)}</h2>
 <span class="meta"><span>${niceDate(p.date)}</span>${p.words ? `<span>${p.words.toLocaleString()} words</span>` : ""}<span>By ${esc(p.by)}</span></span>
@@ -104,9 +104,11 @@ function route() {
   wasReading = !!reading;
 }
 
-fetch("data/posts.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+const get = u => fetch(u, { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); });
+Promise.all([get("data/posts.json"), get("data/journal.json").catch(() => [])]).then(([d, lj]) => {
   const strip = h => { const x = new DOMParser().parseFromString(h.replace(/<(\/p|br|\/li|\/div|\/blockquote)/g, " <$1"), "text/html"); return x.body.textContent.replace(/\s+/g, " ").trim(); };
-  ALL = d.posts.map(p => ({ ...p, kind: "post", text: strip(p.html) })).concat(d.reviews.map((r, i) => ({ ...r, id: "review-" + i, kind: "review", tags: ["theatre", "reviews"], text: r.opening })));
+  ALL = d.posts.map(p => ({ ...p, kind: "post", text: strip(p.html) })).concat(d.reviews.map((r, i) => ({ ...r, id: "review-" + i, kind: "review", tags: ["theatre", "reviews"], text: r.opening })),
+    lj.map(p => ({ ...p, kind: "journal", tags: [], by: "Frank Episale", text: strip(p.html) })));
   for (const p of ALL) { p.ftext = fold(p.text); p.ftitle = fold(p.title); p.fall = p.ftitle + " \n " + p.ftext + " \n " + p.tags.join(" ") + " " + fold(p.by || ""); }
   const n = {}; for (const p of ALL) for (const t of p.tags) n[t] = (n[t] || 0) + 1;
   $("topic").insertAdjacentHTML("beforeend", Object.keys(n).sort().map(t => `<option value="${esc(t)}">${esc(t)} (${n[t]})</option>`).join(""));
