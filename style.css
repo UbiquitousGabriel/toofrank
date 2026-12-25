@@ -63,3 +63,4 @@ body:not(.reading) #top,#browse{zoom:.75}
 #about figure{margin:1.4rem 0}#about figure img{width:100%;height:auto;display:block}#about figcaption{color:var(--soft);font-size:.98rem;margin-top:.5rem}
 /* On very wide screens keep the proportions of a laptop screen */
 @media(min-width:1500px){main,#top{padding-left:max(4rem,calc((100vw - 86rem)/2))}main{padding-right:max(4rem,calc((100vw - 86rem)/2))}#browse{zoom:.85}body:not(.reading) #top{zoom:.85;padding-left:max(4rem,calc((100vw - 86rem)/2/.85))}}
+.body img{display:block;margin:1.1rem 0}
