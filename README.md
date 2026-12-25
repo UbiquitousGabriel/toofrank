@@ -10,4 +10,4 @@ The site is plain HTML, CSS and JavaScript with nothing to install. All of the t
 - Reader comments are left out. Theatre reviews link to Off Off Online, which still publishes them.
 - Posts written by Angela Episale carry her name.
 
-Fonts: Bricolage Grotesque and Source Serif 4, under the SIL Open Font License (see `fonts/`). The writing belongs to its authors and their families, and is not openly licensed.
+Fonts: Bricolage Grotesque and Source Serif 4, under the SIL Open Font License (see `fonts/`). Friends, family and anyone else are welcome to cite or download anything here; please credit Frank (or Angela, for her posts). Some posts quote other people's work, which stays theirs.

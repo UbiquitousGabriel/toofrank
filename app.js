@@ -62,8 +62,8 @@ function more() {
   const html = hits.slice(shown, shown + PAGE).map(p => {
     const size = (1.05 + 2.75 * Math.min(1, Math.max(0, Math.log(Math.max(p.words, 20) / 20) / Math.log(100)))).toFixed(2);
     const href = p.kind === "post" ? `#/${p.id}` : esc(p.url), sn = hits.terms.length ? snippet(p, hits.terms) : "";
-    return `<li><a class="t" style="--s:clamp(1.05rem,${(size * 1.9 + 1.2).toFixed(2)}vw + .55rem,${size}rem)" href="${href}">${paint(p.title, hits.terms)}</a>
-<span class="meta"><span>${niceDate(p.date)}</span><span>${p.words ? p.words.toLocaleString() + " words" : p.status === "missing" ? "Text not recovered yet" : "Shared item"}</span>${p.status === "partial" ? "<span>Excerpt only</span>" : ""}${p.by && !p.by.startsWith("Frank") ? `<span>By ${esc(p.by)}</span>` : ""}${p.kind === "review" ? "<span>At Off Off Online</span>" : ""}</span>${sn || p.kind === "review" ? `<p class="snip">${sn || esc(p.opening)}</p>` : ""}</li>`;
+    return `<li>${p.by && !p.by.startsWith("Frank") ? "<span></span>" : '<img class="face" src="media/frank-icon.jpg" alt="" width="72" height="72">'}<div><a class="t" style="--s:clamp(1.05rem,${(size * 1.9 + 1.2).toFixed(2)}vw + .55rem,${size}rem)" href="${href}">${paint(p.title, hits.terms)}</a>
+<span class="meta"><span>${niceDate(p.date)}</span><span>${p.words ? p.words.toLocaleString() + " words" : p.status === "missing" ? "Text not recovered yet" : "Shared item"}</span>${p.status === "partial" ? "<span>Excerpt only</span>" : ""}${p.by && !p.by.startsWith("Frank") ? `<span>By ${esc(p.by)}</span>` : ""}${p.kind === "review" ? "<span>At Off Off Online</span>" : ""}</span>${sn || p.kind === "review" ? `<p class="snip">${sn || esc(p.opening)}</p>` : ""}</div></li>`;
   }).join("");
   $("list").insertAdjacentHTML("beforeend", html); shown += PAGE;
   $("more")?.remove();
@@ -91,13 +91,14 @@ ${p.tags.length ? `<span class="meta tags">${p.tags.map(t => `<a href="#/?topic=
 let lastList = "#/", listY = 0, wasReading = false;
 function route() {
   const h = decodeURI(location.hash.slice(2)), reading = h && !h.startsWith("?");
-  if (reading) { if (!wasReading) listY = scrollY; read(h); }
+  const about = h === "about";
+  if (reading) { if (!wasReading) listY = scrollY; if (about) document.title = "About | Too Frank?"; else read(h); }
   else {
     const st = new URLSearchParams(location.hash.slice(3));
     for (const [k, d] of [["q", ""], ["topic", ""], ["from", ""], ["to", ""], ["kind", "post"], ["sort", "long"]]) $(k).value = st.get(k) ?? d;
     search(); document.title = "Too Frank? The writing of Frank Episale";
   }
-  document.body.classList.toggle("reading", !!reading); $("read").hidden = !reading; $("browse").hidden = !!reading;
+  document.body.classList.toggle("reading", !!reading); $("read").hidden = !reading || about; $("about").hidden = !about; $("browse").hidden = !!reading;
   scrollTo(0, reading ? 0 : wasReading ? listY : scrollY);
   if (reading && wasReading !== null) $("main").focus({ preventScroll: true });
   wasReading = !!reading;
