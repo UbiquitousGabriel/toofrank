@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Too Frank? The writing of Frank Episale</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the writing</a>
+<header id="top">
+  <h1><a href="#/">Too Frank?</a></h1>
+  <p>Notes on Arts, Culture, Politics, and the Academy, by Frank Episale</p>
+</header>
+<main id="main" tabindex="-1">
+  <section id="browse">
+    <form id="tools" role="search">
+      <label class="search" for="q">Search his writing
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="A word, a “phrase”, a year, a date">
+      </label>
+      <div class="row">
+        <label>Show <select id="kind"><option value="post">Too Frank? blog</option><option value="review">Theatre reviews</option><option value="all">Everything</option></select></label>
+        <label>Topic <select id="topic"><option value="">Any topic</option></select></label>
+        <label>From <input id="from" type="date"></label>
+        <label>To <input id="to" type="date"></label>
+        <label>Order <select id="sort"><option value="long">Longest first</option><option value="best">Best match</option><option value="new">Newest first</option><option value="old">Oldest first</option></select></label>
+        <button type="reset" id="clear">Clear</button>
+      </div>
+    </form>
+    <p id="count" role="status"></p>
+    <ol id="list"></ol>
+  </section>
+  <article id="read" hidden></article>
+</main>
+<footer>
+  <p>Recovered from public web archives by his family. Every post links to the copy it came from. Reader comments are left out.</p>
+</footer>
+<noscript><p>This site needs JavaScript. The full text is in data/posts.json.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
