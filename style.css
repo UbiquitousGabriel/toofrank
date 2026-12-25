@@ -2,8 +2,7 @@
 @font-face{font-family:Text;src:url(fonts/text.woff2) format("woff2");font-weight:200 900;font-display:swap}
 @font-face{font-family:Text;src:url(fonts/text-italic.woff2) format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
 /* Blue is the link colour of the original 2008 site, #206BA2 */
-:root{--paper:#fff;--ink:#14202b;--soft:#546472;--rule:#cfd8df;--blue:#206ba2;--deep:#123f61;--mark:#ffe27a;--field:#eef3f7;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--paper:#122230;--ink:#e8eff5;--soft:#a3b5c4;--rule:#2f4558;--blue:#8cc4ee;--deep:#0c1822;--mark:#7a6212;--field:#1b3042}}
+:root{--paper:#fff;--ink:#14202b;--soft:#546472;--rule:#cfd8df;--blue:#206ba2;--deep:#123f61;--mark:#ffe27a;--field:#eef3f7;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.62 Text,Georgia,serif;overflow-wrap:break-word}
 a{color:var(--blue);text-underline-offset:.16em;text-decoration-thickness:.06em}
@@ -62,4 +61,5 @@ body:not(.reading) #top,#browse{zoom:.75}
 #list li{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:1.1rem;align-items:start}
 .face{width:4.5rem;height:4.5rem;display:block;border-radius:50%}
 #about figure{margin:1.4rem 0}#about figure img{width:100%;height:auto;display:block}#about figcaption{color:var(--soft);font-size:.98rem;margin-top:.5rem}
-.reading #top{padding-block:0}.reading #top nav a{margin-right:1rem}
+/* On very wide screens keep the proportions of a laptop screen */
+@media(min-width:1500px){main,#top{padding-left:max(4rem,calc((100vw - 86rem)/2))}main{padding-right:max(4rem,calc((100vw - 86rem)/2))}#browse{zoom:.85}body:not(.reading) #top{zoom:.85;padding-left:max(4rem,calc((100vw - 86rem)/2/.85))}}

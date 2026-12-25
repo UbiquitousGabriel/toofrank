@@ -104,7 +104,7 @@ function route() {
   wasReading = !!reading;
 }
 
-fetch("data/posts.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+fetch("data/posts.json", { cache: "no-cache" }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
   const strip = h => { const x = new DOMParser().parseFromString(h.replace(/<(\/p|br|\/li|\/div|\/blockquote)/g, " <$1"), "text/html"); return x.body.textContent.replace(/\s+/g, " ").trim(); };
   ALL = d.posts.map(p => ({ ...p, kind: "post", text: strip(p.html) })).concat(d.reviews.map((r, i) => ({ ...r, id: "review-" + i, kind: "review", tags: ["theatre", "reviews"], text: r.opening })));
   for (const p of ALL) { p.ftext = fold(p.text); p.ftitle = fold(p.title); p.fall = p.ftitle + " \n " + p.ftext + " \n " + p.tags.join(" ") + " " + fold(p.by || ""); }
